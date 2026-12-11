@@ -2,8 +2,11 @@ import { isEscapeKey, showModal, hideModal } from './util.js';
 import { validateForm, resetValidation } from './validation.js';
 import { initScale, resetScale } from './scale.js';
 import { initEffects, resetEffects } from './effects.js';
+import { isImageFile, showPreview, resetPreview } from './photo-preview.js';
 import { sendData } from './api.js';
-import { showSuccessMessage, showErrorMessage } from './message.js';
+import { showSuccessMessage, showErrorMessage, showDataError } from './message.js';
+
+const FILE_TYPE_ERROR_TEXT = 'Выбранный файл не является изображением';
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -37,6 +40,7 @@ const onTextFieldKeydown = (evt) => {
 function closeForm() {
   hideModal(overlayElement);
   formElement.reset();
+  resetPreview();
   resetValidation();
   resetScale();
   resetEffects();
@@ -90,6 +94,15 @@ const openForm = () => {
 };
 
 const onFileInputChange = () => {
+  const [file] = fileInputElement.files;
+
+  if (!isImageFile(file)) {
+    fileInputElement.value = '';
+    showDataError(FILE_TYPE_ERROR_TEXT);
+    return;
+  }
+
+  showPreview(file);
   openForm();
 };
 
